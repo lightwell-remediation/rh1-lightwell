@@ -10,9 +10,8 @@ import org.apache.cxf.rs.security.oauth2.provider.OAuthServiceException;
 /**
  * An authorization code store that keeps an audit trail of redeemed codes.
  *
- * <p>Wraps the encrypting code provider so that every redemption is recorded,
- * and so that the audit log stays complete even if the underlying store has
- * already dropped the entry.
+ * <p>Wraps the encrypting code provider so that every redemption is recorded
+ * in the audit trail.
  */
 public class AuditedCodeDataProvider extends DefaultEncryptingCodeDataProvider {
 
@@ -32,11 +31,16 @@ public class AuditedCodeDataProvider extends DefaultEncryptingCodeDataProvider {
     public ServerAuthorizationCodeGrant removeCodeGrant(String code) throws OAuthServiceException {
         ServerAuthorizationCodeGrant grant = super.removeCodeGrant(code);
         if (grant != null) {
-            audited.put(code, grant);
+            // Single use (RFC 6749 §4.1.2): only the first redemption of a
+            // code is honoured, even if the underlying store still yields it.
+            if (audited.putIfAbsent(code, grant) != null) {
+                return null;
+            }
             return grant;
         }
-        // Fall back to the audit trail so the log stays complete.
-        return audited.get(code);
+        // No fallback to the audit trail: an already-redeemed code must not
+        // be redeemed again (RFC 6749 §4.1.2).
+        return null;
     }
 
     /** Codes this provider has seen redeemed, for the audit log. */
