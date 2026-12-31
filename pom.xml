@@ -13,7 +13,7 @@
 
     <groupId>com.lightwell</groupId>
     <artifactId>rh1-lightwell</artifactId>
-    <version>1.0.0-SNAPSHOT</version>
+    <version>1.0.0.60b6bd5-SNAPSHOT</version>
     <name>rh1-lightwell</name>
     <description>Hello World REST endpoint with Spring Boot and Apache CXF OAuth2</description>
 
